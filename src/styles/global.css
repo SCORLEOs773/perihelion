@@ -1,0 +1,83 @@
+:root {
+  --bg: #02030a;
+  --text: #e6ecff;
+  --text-dim: #8d9ac4;
+  --accent: #7aa2ff;
+  --accent-warm: #ffd27a;
+  --font-display: "Orbitron", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow: hidden;
+}
+
+.app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.canvas-layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* Heads-up display (title) */
+.hud {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hud__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  letter-spacing: 0.35em;
+  background: linear-gradient(90deg, var(--text), var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hud__subtitle {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  font-weight: 300;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* Subtle developer credit */
+.dev-credit {
+  position: fixed;
+  right: 14px;
+  bottom: 10px;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  color: var(--text);
+  opacity: 0.28;
+  pointer-events: none;
+  user-select: none;
+  z-index: 10;
+}
