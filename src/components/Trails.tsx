@@ -47,7 +47,13 @@ function makeTrail(color: string): Trail {
   return { line, positions, attribute };
 }
 
-export default function Trails({ bodies }: { bodies: BodySpec[] }) {
+interface Props {
+  bodies: BodySpec[];
+  /** Scene units per AU. */
+  scale: number;
+}
+
+export default function Trails({ bodies, scale }: Props) {
   const trails = useMemo(
     () => bodies.map((b) => makeTrail(b.color ?? "#ffffff")),
     [bodies],
@@ -73,7 +79,12 @@ export default function Trails({ bodies }: { bodies: BodySpec[] }) {
       s.epoch = simData.epoch;
       s.time = simData.time;
       trails.forEach((t, i) => {
-        const [x, y, z] = simToScene(p[3 * i], p[3 * i + 1], p[3 * i + 2]);
+        const [x, y, z] = simToScene(
+          p[3 * i],
+          p[3 * i + 1],
+          p[3 * i + 2],
+          scale,
+        );
         for (let k = 0; k < TRAIL_POINTS; k++) {
           t.positions[3 * k] = x;
           t.positions[3 * k + 1] = y;
@@ -91,7 +102,7 @@ export default function Trails({ bodies }: { bodies: BodySpec[] }) {
     const end = 3 * (TRAIL_POINTS - 1);
     trails.forEach((t, i) => {
       t.positions.copyWithin(0, 3); // drop the oldest point
-      const [x, y, z] = simToScene(p[3 * i], p[3 * i + 1], p[3 * i + 2]);
+      const [x, y, z] = simToScene(p[3 * i], p[3 * i + 1], p[3 * i + 2], scale);
       t.positions[end] = x;
       t.positions[end + 1] = y;
       t.positions[end + 2] = z;

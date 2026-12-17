@@ -4,8 +4,8 @@ import type { FromWorker, ToWorker } from "./protocol";
 
 const ctx = self as unknown as Worker;
 
-/** Largest allowed time step: 0.001 yr ≈ 8.8 hours. */
-const MAX_DT = 0.001;
+/** Largest allowed time step: 0.0002 yr ≈ 1.75 hours. */
+const MAX_DT = 0.0002;
 /** Safety valve so extreme speeds can never freeze the worker. */
 const MAX_SUBSTEPS = 5000;
 const TICK_MS = 16;

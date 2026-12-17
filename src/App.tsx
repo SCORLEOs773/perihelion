@@ -1,25 +1,37 @@
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Scene from "./components/Scene";
 import Hud from "./components/Hud";
 import Controls from "./components/Controls";
+import PresetPicker from "./components/PresetPicker";
 import DeveloperCredit from "./components/DeveloperCredit";
-import { sunEarth } from "./physics";
-import { startSim, stopSim } from "./sim/simClient";
-
-const BODIES = sunEarth();
+import { getPreset } from "./sim/catalog";
+import { loadSim, startSim, stopSim } from "./sim/simClient";
+import { useSimStore } from "./store/simStore";
 
 export default function App() {
+  const [presetId, setPresetId] = useState("sun-earth");
+  const preset = getPreset(presetId);
+  const bodies = useMemo(() => preset.create(), [preset]);
+
+  // Start the physics worker once.
   useEffect(() => {
-    startSim(BODIES);
+    startSim();
     return () => stopSim();
   }, []);
+
+  // Whenever the preset changes, load its bodies and its starting speed.
+  useEffect(() => {
+    loadSim(bodies);
+    useSimStore.getState().setSpeed(preset.defaultSpeed);
+  }, [bodies, preset]);
 
   return (
     <div className="app">
       <div className="canvas-layer">
-        <Scene bodies={BODIES} />
+        <Scene preset={preset} bodies={bodies} />
       </div>
       <Hud />
+      <PresetPicker activeId={presetId} onSelect={setPresetId} />
       <Controls />
       <DeveloperCredit />
     </div>

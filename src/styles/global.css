@@ -160,3 +160,65 @@ body,
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
+
+/* Preset picker */
+.presets {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  width: 250px;
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+  border: 1px solid rgba(122, 162, 255, 0.25);
+  border-radius: 12px;
+  background: rgba(8, 12, 30, 0.55);
+  backdrop-filter: blur(10px);
+  z-index: 5;
+}
+
+.presets__title {
+  margin: 0 0 2px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.presets__item {
+  display: grid;
+  gap: 2px;
+  padding: 9px 11px;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: rgba(122, 162, 255, 0.06);
+  color: var(--text);
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.presets__item:hover {
+  background: rgba(122, 162, 255, 0.16);
+}
+
+.presets__item--active {
+  border-color: var(--accent);
+  background: rgba(122, 162, 255, 0.2);
+}
+
+.presets__name {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.presets__tagline {
+  font-size: 0.7rem;
+  font-weight: 300;
+  color: var(--text-dim);
+}

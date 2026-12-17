@@ -11,7 +11,8 @@ function send(msg: ToWorker): void {
   worker?.postMessage(msg);
 }
 
-export function startSim(bodies: BodySpec[]): void {
+/** Starts the physics worker. Call loadSim() afterwards to give it a system. */
+export function startSim(): void {
   stopSim();
 
   const w = new Worker(new URL("../physics/worker.ts", import.meta.url), {
@@ -34,7 +35,6 @@ export function startSim(bodies: BodySpec[]): void {
   };
 
   const { speed, paused } = useSimStore.getState();
-  send({ type: "init", bodies });
   send({ type: "setSpeed", yearsPerSecond: speed });
   send({ type: "setPaused", paused });
 
@@ -47,6 +47,11 @@ export function startSim(bodies: BodySpec[]): void {
       send({ type: "setPaused", paused: state.paused });
     }
   });
+}
+
+/** Replaces the running system with a new set of bodies. */
+export function loadSim(bodies: BodySpec[]): void {
+  send({ type: "init", bodies });
 }
 
 export function resetSim(): void {
