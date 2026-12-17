@@ -12,6 +12,9 @@ export function sunEarth(): BodySpec[] {
   return [
     {
       name: "Sun",
+      kind: "star",
+      color: "#ffd27a",
+      displaySize: 0.35,
       mass: SUN_MASS,
       radius: SUN_RADIUS,
       position: [0, 0, 0],
@@ -19,6 +22,9 @@ export function sunEarth(): BodySpec[] {
     },
     {
       name: "Earth",
+      kind: "planet",
+      color: "#4f9dff",
+      displaySize: 0.12,
       mass: EARTH_MASS,
       radius: EARTH_RADIUS,
       position: [1, 0, 0],
