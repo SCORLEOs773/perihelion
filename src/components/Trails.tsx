@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { BodySpec } from "../physics";
+import { focusPoint } from "../sim/focus";
 import { simData } from "../sim/simData";
 import { simToScene } from "../sim/coords";
+import { useSimStore } from "../store/simStore";
 
 /** Number of points kept per trail. */
 const TRAIL_POINTS = 500;
@@ -58,7 +60,15 @@ export default function Trails({ bodies, scale }: Props) {
     () => bodies.map((b) => makeTrail(b.color ?? "#ffffff")),
     [bodies],
   );
-  const seen = useRef({ epoch: -1, time: -1 });
+  const seen = useRef<{
+    epoch: number;
+    time: number;
+    focus: string | null | undefined;
+  }>({
+    epoch: -1,
+    time: -1,
+    focus: undefined,
+  });
 
   useEffect(() => {
     return () => {
@@ -73,18 +83,22 @@ export default function Trails({ bodies, scale }: Props) {
     const p = simData.positions;
     if (p.length < bodies.length * 3) return;
     const s = seen.current;
+    const focus = useSimStore.getState().focus;
+    const [fx, fy, fz] = focusPoint(p, bodies, scale);
 
-    // New or reset system: collapse every trail onto the current position.
-    if (s.epoch !== simData.epoch) {
+    // Position of body i relative to the followed body, in scene units.
+    const relative = (i: number): [number, number, number] => {
+      const [x, y, z] = simToScene(p[3 * i], p[3 * i + 1], p[3 * i + 2], scale);
+      return [x - fx, y - fy, z - fz];
+    };
+
+    // New or reset system, or the followed body changed: restart every trail.
+    if (s.epoch !== simData.epoch || s.focus !== focus) {
       s.epoch = simData.epoch;
       s.time = simData.time;
+      s.focus = focus;
       trails.forEach((t, i) => {
-        const [x, y, z] = simToScene(
-          p[3 * i],
-          p[3 * i + 1],
-          p[3 * i + 2],
-          scale,
-        );
+        const [x, y, z] = relative(i);
         for (let k = 0; k < TRAIL_POINTS; k++) {
           t.positions[3 * k] = x;
           t.positions[3 * k + 1] = y;
@@ -102,7 +116,7 @@ export default function Trails({ bodies, scale }: Props) {
     const end = 3 * (TRAIL_POINTS - 1);
     trails.forEach((t, i) => {
       t.positions.copyWithin(0, 3); // drop the oldest point
-      const [x, y, z] = simToScene(p[3 * i], p[3 * i + 1], p[3 * i + 2], scale);
+      const [x, y, z] = relative(i);
       t.positions[end] = x;
       t.positions[end + 1] = y;
       t.positions[end + 2] = z;

@@ -19,10 +19,12 @@ export default function App() {
     return () => stopSim();
   }, []);
 
-  // Whenever the preset changes, load its bodies and its starting speed.
+  // Whenever the preset changes, load its bodies, speed and starting focus.
   useEffect(() => {
-    loadSim(bodies);
-    useSimStore.getState().setSpeed(preset.defaultSpeed);
+    const store = useSimStore.getState();
+    store.setFocus(preset.focus ?? null);
+    store.setSpeed(preset.defaultSpeed);
+    loadSim(bodies, preset.maxDt);
   }, [bodies, preset]);
 
   return (
@@ -32,7 +34,7 @@ export default function App() {
       </div>
       <Hud />
       <PresetPicker activeId={presetId} onSelect={setPresetId} />
-      <Controls />
+      <Controls preset={preset} bodies={bodies} />
       <DeveloperCredit />
     </div>
   );

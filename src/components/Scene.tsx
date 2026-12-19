@@ -1,13 +1,23 @@
 import { useEffect, useRef } from "react";
-import type { ComponentRef, RefObject } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
+import type { ComponentRef, ReactNode, RefObject } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Stars } from "@react-three/drei";
+import type { Group } from "three";
 import type { BodySpec } from "../physics";
 import type { Preset } from "../sim/catalog";
 import Bodies from "./Bodies";
 import Trails from "./Trails";
 
 type OrbitControlsRef = ComponentRef<typeof OrbitControls>;
+
+/** Keeps its children centred on the camera (used for the distant stars). */
+function SkyFollower({ children }: { children: ReactNode }) {
+  const group = useRef<Group>(null);
+  useFrame(({ camera }) => {
+    group.current?.position.copy(camera.position);
+  });
+  return <group ref={group}>{children}</group>;
+}
 
 /** Moves the camera to a good starting view whenever the preset changes. */
 function CameraRig({
@@ -40,18 +50,23 @@ export default function Scene({ preset, bodies }: Props) {
   const controlsRef = useRef<OrbitControlsRef>(null);
 
   return (
-    <Canvas camera={{ position: [0, 7, 12], fov: 55 }} dpr={[1, 2]}>
+    <Canvas
+      camera={{ position: [0, 7, 12], fov: 55, near: 0.01, far: 200000 }}
+      dpr={[1, 2]}
+    >
       <color attach="background" args={["#02030a"]} />
 
-      <Stars
-        radius={150}
-        depth={60}
-        count={6000}
-        factor={4}
-        saturation={0}
-        fade
-        speed={0.6}
-      />
+      <SkyFollower>
+        <Stars
+          radius={150}
+          depth={60}
+          count={6000}
+          factor={4}
+          saturation={0}
+          fade
+          speed={0.6}
+        />
+      </SkyFollower>
 
       {/* Each star carries its own light (see Bodies). This is just a faint fill. */}
       <ambientLight intensity={0.25} />
@@ -77,8 +92,8 @@ export default function Scene({ preset, bodies }: Props) {
         ref={controlsRef}
         enableDamping
         dampingFactor={0.05}
-        minDistance={0.3}
-        maxDistance={preset.cameraDistance * 6}
+        minDistance={preset.cameraDistance / 200}
+        maxDistance={preset.cameraDistance * 100}
       />
     </Canvas>
   );

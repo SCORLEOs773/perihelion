@@ -1,17 +1,13 @@
 import { NBodySystem, relativeDrift, stepVelocityVerlet } from "./index";
-import type { BodySpec } from "./types";
+import { MAX_SUBSTEPS, TICK_SECONDS } from "./protocol";
 import type { FromWorker, ToWorker } from "./protocol";
+import type { BodySpec } from "./types";
 
 const ctx = self as unknown as Worker;
 
-/** Largest allowed time step: 0.0002 yr ≈ 1.75 hours. */
-const MAX_DT = 0.0002;
-/** Safety valve so extreme speeds can never freeze the worker. */
-const MAX_SUBSTEPS = 5000;
-const TICK_MS = 16;
-
 let specs: BodySpec[] = [];
 let sys: NBodySystem | null = null;
+let maxDt = 0.0002; // largest allowed time step in years (set per preset)
 let e0 = 0;
 let epoch = 0;
 let speed = 0.25; // simulated years per real second
@@ -50,7 +46,7 @@ function tick(): void {
   if (!paused) {
     const advance = speed * realDt; // simulated years this tick
     const substeps = Math.min(
-      Math.max(1, Math.ceil(advance / MAX_DT)),
+      Math.max(1, Math.ceil(advance / maxDt)),
       MAX_SUBSTEPS,
     );
     const dt = advance / substeps;
@@ -64,6 +60,7 @@ ctx.onmessage = (e: MessageEvent<ToWorker>) => {
   switch (msg.type) {
     case "init":
       specs = msg.bodies;
+      maxDt = msg.maxDt;
       build();
       break;
     case "reset":
@@ -79,4 +76,4 @@ ctx.onmessage = (e: MessageEvent<ToWorker>) => {
   }
 };
 
-setInterval(tick, TICK_MS);
+setInterval(tick, TICK_SECONDS * 1000);

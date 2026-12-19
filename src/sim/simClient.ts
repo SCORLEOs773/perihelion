@@ -50,8 +50,8 @@ export function startSim(): void {
 }
 
 /** Replaces the running system with a new set of bodies. */
-export function loadSim(bodies: BodySpec[]): void {
-  send({ type: "init", bodies });
+export function loadSim(bodies: BodySpec[], maxDt: number): void {
+  send({ type: "init", bodies, maxDt });
 }
 
 export function resetSim(): void {

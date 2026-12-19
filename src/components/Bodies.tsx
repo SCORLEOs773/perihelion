@@ -1,9 +1,12 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
+import { Html } from "@react-three/drei";
 import type { Mesh } from "three";
 import type { BodySpec } from "../physics";
+import { focusPoint } from "../sim/focus";
 import { simData } from "../sim/simData";
 import { simToScene } from "../sim/coords";
+import { useSimStore } from "../store/simStore";
 
 interface Props {
   bodies: BodySpec[];
@@ -13,16 +16,18 @@ interface Props {
 
 export default function Bodies({ bodies, scale }: Props) {
   const meshes = useRef<(Mesh | null)[]>([]);
+  const showLabels = useSimStore((s) => s.showLabels);
 
   useFrame(() => {
     const p = simData.positions;
     if (p.length < bodies.length * 3) return;
+    const [fx, fy, fz] = focusPoint(p, bodies, scale);
 
     for (let i = 0; i < bodies.length; i++) {
       const mesh = meshes.current[i];
       if (!mesh) continue;
       const [x, y, z] = simToScene(p[3 * i], p[3 * i + 1], p[3 * i + 2], scale);
-      mesh.position.set(x, y, z);
+      mesh.position.set(x - fx, y - fy, z - fz);
     }
   });
 
@@ -31,12 +36,6 @@ export default function Bodies({ bodies, scale }: Props) {
       {bodies.map((b, i) => (
         <mesh
           key={b.name}
-          position={simToScene(
-            b.position[0],
-            b.position[1],
-            b.position[2],
-            scale,
-          )}
           ref={(el) => {
             meshes.current[i] = el;
           }}
@@ -53,6 +52,16 @@ export default function Bodies({ bodies, scale }: Props) {
               roughness={0.8}
               metalness={0}
             />
+          )}
+          {showLabels && (
+            <Html
+              position={[0, (b.displaySize ?? 0.1) + 0.12, 0]}
+              center
+              zIndexRange={[4, 0]}
+              style={{ pointerEvents: "none" }}
+            >
+              <span className="body-label">{b.name}</span>
+            </Html>
           )}
         </mesh>
       ))}
